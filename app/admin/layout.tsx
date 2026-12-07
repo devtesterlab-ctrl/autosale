@@ -13,6 +13,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             Autoventas · Administración
           </Link>
           <div className="flex items-center gap-4 text-sm font-semibold">
+            <Link href="/admin" className="hover:underline underline-offset-4">
+              Agencias
+            </Link>
+            <Link href="/admin/estado" className="hover:underline underline-offset-4">
+              Estado
+            </Link>
             <span className="hidden max-w-[16rem] truncate text-neutral-400 sm:inline">{user.email}</span>
             <Link href="/dashboard" className="underline underline-offset-4">
               Mi panel
