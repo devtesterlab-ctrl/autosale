@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --canvas: #eef2f6;
+  --surface: #ffffff;
+  --surface-elevated: #f8fafc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #090b10;
+    --surface: #131722;
+    --surface-elevated: #1b2030;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--canvas);
+    background-image: radial-gradient(70rem 30rem at 50% -10rem, rgb(15 23 42 / 0.045), transparent 75%);
+    background-repeat: no-repeat;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image: radial-gradient(70rem 30rem at 50% -10rem, rgb(148 163 184 / 0.07), transparent 75%);
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid rgb(15 23 42 / 0.85);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline-color: rgb(248 250 252 / 0.85);
+    }
+  }
+
+  ::selection {
+    background: rgb(15 23 42 / 0.16);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    ::selection {
+      background: rgb(255 255 255 / 0.22);
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
