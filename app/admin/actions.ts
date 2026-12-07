@@ -1,13 +1,18 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { getPlatformAdmin } from "@/lib/admin";
-import { invalidateTenantCatalog } from "@/lib/cache";
+import { invalidateTenantCatalog, SYSTEM_STATUS_TAG } from "@/lib/cache";
 import { prisma } from "@/lib/db";
+import { sendEmail } from "@/lib/email";
 import { canUseCustomDomain } from "@/lib/plan-config";
+import { deleteObjects, getR2Bucket, getR2Client } from "@/lib/r2";
+import { getSystemStatus } from "@/lib/system-status";
+import type { SystemStatus } from "@/lib/system-status-types";
 import { ForbiddenError, UnauthorizedError } from "@/lib/session";
 import { idSchema } from "@/lib/validators/vehicle";
 
@@ -150,5 +155,51 @@ export async function setTenantCustomDomain(input: unknown): Promise<ActionResul
     }
     console.error("[setTenantCustomDomain]", error);
     return fail("No pudimos guardar el dominio.");
+  }
+}
+
+export async function refreshSystemStatusAction(): Promise<ActionResult<SystemStatus>> {
+  const admin = await authenticateAdmin();
+  if (!admin) return fail("No autorizado.");
+
+  revalidateTag(SYSTEM_STATUS_TAG);
+  revalidatePath("/admin/estado");
+  const status = await getSystemStatus();
+  return { ok: true, data: status };
+}
+
+export async function sendTestEmailAction(): Promise<ActionResult<null>> {
+  const admin = await authenticateAdmin();
+  if (!admin) return fail("No autorizado.");
+
+  const sent = await sendEmail({
+    to: admin.user.email,
+    subject: "Prueba de correo · Autoventas",
+    html: "<p>El envío de emails desde <strong>Autoventas</strong> funciona correctamente.</p>",
+    text: "El envío de emails desde Autoventas funciona correctamente.",
+  });
+
+  return sent ? { ok: true, data: null } : fail("No pudimos enviar el email de prueba.");
+}
+
+export async function testPhotoUploadAction(): Promise<ActionResult<null>> {
+  const admin = await authenticateAdmin();
+  if (!admin) return fail("No autorizado.");
+
+  const key = `tenants/system-check/health-${Date.now()}.txt`;
+  try {
+    await getR2Client().send(
+      new PutObjectCommand({
+        Bucket: getR2Bucket(),
+        Key: key,
+        Body: "ok",
+        ContentType: "text/plain",
+      }),
+    );
+    await deleteObjects([key]);
+    return { ok: true, data: null };
+  } catch (error) {
+    console.error("[testPhotoUploadAction]", error);
+    return fail("No pudimos escribir en el bucket R2.");
   }
 }

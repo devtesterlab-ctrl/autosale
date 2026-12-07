@@ -31,6 +31,14 @@ function getClient(): S3Client {
   return cachedClient;
 }
 
+export function getR2Client(): S3Client {
+  return getClient();
+}
+
+export function getR2Bucket(): string {
+  return requireEnv("R2_BUCKET");
+}
+
 export function vehiclePrefix(tenantId: string, vehicleId: string): string {
   return `tenants/${tenantId}/vehicles/${vehicleId}/`;
 }

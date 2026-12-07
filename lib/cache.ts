@@ -1,5 +1,8 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 
+/** Tag de estado del sistema (/admin/estado). */
+export const SYSTEM_STATUS_TAG = "system-status";
+
 /** Tag de todo el contenido público de una agencia (listado, fichas). */
 export const tenantTag = (tenantId: string) => `tenant:${tenantId}`;
 
