@@ -82,6 +82,8 @@ model Tenant {
   onboardingCompleted Boolean  @default(false)
   notifyNewLeads      Boolean  @default(true)
   notifyEmail         String?
+  adminNotes          String?
+  planExpiresAt       DateTime?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 

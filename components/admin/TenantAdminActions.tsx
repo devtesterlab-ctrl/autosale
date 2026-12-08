@@ -2,15 +2,26 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import { setTenantActive, setTenantCustomDomain, setTenantPlan } from "@/app/admin/actions";
+import { Loader2, Mail, Trash2 } from "lucide-react";
+import {
+  deleteTenantPermanently,
+  sendOwnerPasswordReset,
+  setTenantActive,
+  setTenantCustomDomain,
+  setTenantPlan,
+  updateTenantAdminNotes,
+} from "@/app/admin/actions";
 import { canUseCustomDomain, PLAN_LIMITS, type PlanValue } from "@/lib/plan-config";
 
 interface TenantAdminActionsProps {
   tenantId: string;
+  slug: string;
   plan: PlanValue;
   isActive: boolean;
   customDomain: string | null;
+  adminNotes: string | null;
+  planExpiresAt: string | null;
+  hasOwner: boolean;
   isSelf: boolean;
 }
 
@@ -19,12 +30,26 @@ type Message = { type: "ok" | "error"; text: string } | null;
 const INPUT_CLASS =
   "h-12 w-full border border-neutral-300 bg-white px-3 text-base outline-none focus:ring-4 focus:ring-neutral-900/10 dark:border-white/20 dark:bg-white/5 focus:border-neutral-400 dark:focus:border-white/40 rounded-xl";
 
-export function TenantAdminActions({ tenantId, plan, isActive, customDomain, isSelf }: TenantAdminActionsProps) {
+export function TenantAdminActions({
+  tenantId,
+  slug,
+  plan,
+  isActive,
+  customDomain,
+  adminNotes: initialNotes,
+  planExpiresAt: initialExpiresAt,
+  hasOwner,
+  isSelf,
+}: TenantAdminActionsProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<Message>(null);
   const [selectedPlan, setSelectedPlan] = useState<PlanValue>(plan);
   const [domain, setDomain] = useState(customDomain ?? "");
+  const [notes, setNotes] = useState(initialNotes ?? "");
+  const [expiresAt, setExpiresAt] = useState(initialExpiresAt ? initialExpiresAt.slice(0, 10) : "");
+  const [showDelete, setShowDelete] = useState(false);
+  const [confirmSlug, setConfirmSlug] = useState("");
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>, success: string) {
     setMessage(null);
@@ -59,6 +84,45 @@ export function TenantAdminActions({ tenantId, plan, isActive, customDomain, isS
 
   function saveDomain() {
     run(() => setTenantCustomDomain({ tenantId, domain: domain.trim() ? domain.trim() : null }), "Dominio actualizado.");
+  }
+
+  function saveNotes() {
+    run(
+      () =>
+        updateTenantAdminNotes({
+          tenantId,
+          adminNotes: notes.trim() ? notes.trim() : null,
+          planExpiresAt: expiresAt ? expiresAt : null,
+        }),
+      "Notas y vencimiento guardados.",
+    );
+  }
+
+  function sendReset() {
+    if (!window.confirm("¿Enviar un email de recuperación de contraseña al dueño de esta agencia?")) return;
+    setMessage(null);
+    startTransition(async () => {
+      const result = await sendOwnerPasswordReset({ tenantId });
+      if (!result.ok) {
+        setMessage({ type: "error", text: result.error });
+        return;
+      }
+      setMessage({ type: "ok", text: `Link de recuperación enviado a ${result.data.email}.` });
+      router.refresh();
+    });
+  }
+
+  function deleteForever() {
+    setMessage(null);
+    startTransition(async () => {
+      const result = await deleteTenantPermanently({ tenantId, confirmSlug });
+      if (!result.ok) {
+        setMessage({ type: "error", text: result.error });
+        return;
+      }
+      router.push("/admin");
+      router.refresh();
+    });
   }
 
   return (
@@ -122,20 +186,111 @@ export function TenantAdminActions({ tenantId, plan, isActive, customDomain, isS
         </p>
       </div>
 
-      <div className="space-y-2 border-t border-neutral-200 pt-4 dark:border-white/10">
+      <div className="space-y-3 border-t border-neutral-200 pt-4 dark:border-white/10">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+          Notas internas y vencimiento
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-[200px_1fr]">
+          <label className="block space-y-1">
+            <span className="text-xs font-medium">Vencimiento del plan</span>
+            <input
+              type="date"
+              value={expiresAt}
+              onChange={(event) => setExpiresAt(event.target.value)}
+              className={INPUT_CLASS}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-xs font-medium">Nota interna (solo visible para admins)</span>
+            <input
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              maxLength={1000}
+              placeholder="Ej: Pagó transferencia hasta el 15/01..."
+              className={INPUT_CLASS}
+            />
+          </label>
+        </div>
         <button
           type="button"
-          onClick={toggleActive}
-          disabled={pending || (isActive && isSelf)}
-          className={`flex h-12 items-center gap-2 border px-5 font-semibold disabled:opacity-40 ${
-            isActive ? "border-red-300 text-red-600 dark:border-red-800" : "border-emerald-700 bg-emerald-600 text-white"
-          } rounded-xl`}
+          onClick={saveNotes}
+          disabled={pending}
+          className="h-11 rounded-xl border border-neutral-300 bg-white px-5 text-sm font-semibold disabled:opacity-40 dark:border-white/20 dark:bg-white/5"
         >
-          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {isActive ? "Suspender agencia" : "Reactivar agencia"}
+          Guardar notas
         </button>
+      </div>
+
+      <div className="space-y-2 border-t border-neutral-200 pt-4 dark:border-white/10">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+          Soporte al dueño
+        </h3>
+        <button
+          type="button"
+          onClick={sendReset}
+          disabled={pending || !hasOwner}
+          className="inline-flex h-11 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-semibold disabled:opacity-40 dark:border-white/20 dark:bg-white/5"
+        >
+          <Mail className="h-4 w-4" />
+          Enviar link de recuperación de contraseña
+        </button>
+      </div>
+
+      <div className="space-y-3 border-t border-neutral-200 pt-4 dark:border-white/10">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={toggleActive}
+            disabled={pending || (isActive && isSelf)}
+            className={`flex h-12 items-center gap-2 border px-5 font-semibold disabled:opacity-40 ${
+              isActive ? "border-red-300 text-red-600 dark:border-red-800" : "border-emerald-700 bg-emerald-600 text-white"
+            } rounded-xl`}
+          >
+            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            {isActive ? "Suspender agencia" : "Reactivar agencia"}
+          </button>
+
+          {!isActive && !isSelf ? (
+            <button
+              type="button"
+              onClick={() => setShowDelete((prev) => !prev)}
+              disabled={pending}
+              className="flex h-12 items-center gap-2 rounded-xl border border-red-300 px-5 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-40 dark:border-red-800 dark:hover:bg-red-950/40"
+            >
+              <Trash2 className="h-4 w-4" />
+              Eliminar agencia definitivamente
+            </button>
+          ) : null}
+        </div>
+
+        {showDelete && !isActive && !isSelf ? (
+          <div className="space-y-3 rounded-xl border border-red-300 bg-red-50/80 p-4 dark:border-red-900/60 dark:bg-red-950/40">
+            <p className="text-sm font-semibold text-red-800 dark:text-red-200">
+              Se van a eliminar todos los usuarios, vehículos, leads y fotos en R2 de esta agencia. Esta acción no se puede deshacer.
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                value={confirmSlug}
+                onChange={(event) => setConfirmSlug(event.target.value)}
+                placeholder={`Escribí "${slug}" para confirmar`}
+                autoCapitalize="none"
+                spellCheck={false}
+                className={INPUT_CLASS}
+              />
+              <button
+                type="button"
+                disabled={pending || confirmSlug.trim().toLowerCase() !== slug.toLowerCase()}
+                onClick={deleteForever}
+                className="h-12 shrink-0 rounded-xl bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-40"
+              >
+                Confirmar eliminación
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         {isActive && isSelf ? (
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">Esta es tu propia agencia: no se puede suspender desde acá.</p>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">Esta es tu propia agencia: no se puede suspender ni eliminar desde acá.</p>
         ) : null}
       </div>
 

@@ -9,8 +9,11 @@ import { getPlatformAdmin } from "@/lib/admin";
 import { invalidateTenantCatalog, SYSTEM_STATUS_TAG } from "@/lib/cache";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { passwordResetEmail } from "@/lib/email-templates";
+import { generateToken, hashToken, RESET_TOKEN_TTL_MS } from "@/lib/password-reset";
 import { canUseCustomDomain } from "@/lib/plan-config";
-import { deleteObjects, getR2Bucket, getR2Client } from "@/lib/r2";
+import { deleteObjects, getR2Bucket, getR2Client, keyFromPublicUrl } from "@/lib/r2";
+import { getAppOrigin } from "@/lib/site-url";
 import { getSystemStatus } from "@/lib/system-status";
 import type { SystemStatus } from "@/lib/system-status-types";
 import { ForbiddenError, UnauthorizedError } from "@/lib/session";
@@ -202,4 +205,133 @@ export async function testPhotoUploadAction(): Promise<ActionResult<null>> {
     console.error("[testPhotoUploadAction]", error);
     return fail("No pudimos escribir en el bucket R2.");
   }
+}
+
+const notesSchema = z.object({
+  tenantId: idSchema,
+  adminNotes: z.string().trim().max(1000).nullable(),
+  planExpiresAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida")
+    .nullable(),
+});
+
+export async function updateTenantAdminNotes(input: unknown): Promise<ActionResult<null>> {
+  const admin = await authenticateAdmin();
+  if (!admin) return fail("No autorizado.");
+
+  const parsed = notesSchema.safeParse(input);
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Datos inválidos.");
+  const { tenantId, adminNotes, planExpiresAt } = parsed.data;
+
+  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { id: true, name: true } });
+  if (!tenant) return fail("No encontramos esa agencia.");
+
+  const expiresDate = planExpiresAt ? new Date(`${planExpiresAt}T12:00:00.000Z`) : null;
+  await prisma.tenant.update({
+    where: { id: tenantId },
+    data: { adminNotes: adminNotes || null, planExpiresAt: expiresDate },
+  });
+
+  await audit(
+    admin.user.email,
+    tenant,
+    "notas",
+    `Vencimiento: ${planExpiresAt ?? "sin fecha"}${adminNotes ? ` · ${adminNotes.slice(0, 80)}` : ""}`,
+  );
+  refreshAdminViews(tenantId);
+  return { ok: true, data: null };
+}
+
+export async function sendOwnerPasswordReset(input: unknown): Promise<ActionResult<{ email: string }>> {
+  const admin = await authenticateAdmin();
+  if (!admin) return fail("No autorizado.");
+
+  const parsed = z.object({ tenantId: idSchema }).safeParse(input);
+  if (!parsed.success) return fail("Datos inválidos.");
+  const { tenantId } = parsed.data;
+
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    select: {
+      id: true,
+      name: true,
+      users: { where: { role: "OWNER" }, take: 1, select: { id: true, email: true, name: true } },
+    },
+  });
+  if (!tenant) return fail("No encontramos esa agencia.");
+  const owner = tenant.users[0];
+  if (!owner) return fail("Esta agencia no tiene un dueño asignado.");
+
+  const token = generateToken();
+  await prisma.$transaction([
+    prisma.passwordResetToken.deleteMany({ where: { userId: owner.id } }),
+    prisma.passwordResetToken.create({
+      data: {
+        userId: owner.id,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
+      },
+    }),
+  ]);
+
+  const link = `${getAppOrigin()}/reset-password?token=${token}`;
+  const sent = await sendEmail({ to: owner.email, ...passwordResetEmail({ name: owner.name, link }) });
+  if (!sent) return fail("No pudimos enviar el email de recuperación.");
+
+  await audit(admin.user.email, tenant, "reset_clave", `Link enviado a ${owner.email}`);
+  refreshAdminViews(tenantId);
+  return { ok: true, data: { email: owner.email } };
+}
+
+const deleteTenantSchema = z.object({
+  tenantId: idSchema,
+  confirmSlug: z.string().trim().min(1),
+});
+
+export async function deleteTenantPermanently(input: unknown): Promise<ActionResult<null>> {
+  const admin = await authenticateAdmin();
+  if (!admin) return fail("No autorizado.");
+
+  const parsed = deleteTenantSchema.safeParse(input);
+  if (!parsed.success) return fail("Datos inválidos.");
+  const { tenantId, confirmSlug } = parsed.data;
+
+  if (tenantId === admin.tenantId) return fail("No podés eliminar tu propia agencia.");
+
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      customDomain: true,
+      logoUrl: true,
+      isActive: true,
+      vehicleImages: { select: { key: true } },
+    },
+  });
+  if (!tenant) return fail("No encontramos esa agencia.");
+  if (tenant.isActive) return fail("Primero suspendé la agencia antes de eliminarla definitivamente.");
+  if (confirmSlug.toLowerCase() !== tenant.slug.toLowerCase()) {
+    return fail(`Escribí "${tenant.slug}" para confirmar la eliminación.`);
+  }
+
+  const r2Keys = tenant.vehicleImages.map((image) => image.key);
+  if (tenant.logoUrl) {
+    const logoKey = keyFromPublicUrl(tenant.logoUrl);
+    if (logoKey) r2Keys.push(logoKey);
+  }
+  await deleteObjects(r2Keys);
+
+  await prisma.tenant.delete({ where: { id: tenantId } });
+  await audit(
+    admin.user.email,
+    tenant,
+    "eliminar",
+    `Agencia eliminada definitivamente (${r2Keys.length} archivos limpiados en R2)`,
+  );
+  invalidateTenantCatalog(tenant);
+  revalidatePath("/admin");
+  return { ok: true, data: null };
 }

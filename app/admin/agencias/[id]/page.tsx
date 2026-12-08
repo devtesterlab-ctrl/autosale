@@ -94,9 +94,13 @@ export default async function AdminTenantPage({ params }: { params: Promise<{ id
 
       <TenantAdminActions
         tenantId={tenant.id}
+        slug={tenant.slug}
         plan={tenant.plan}
         isActive={tenant.isActive}
         customDomain={tenant.customDomain}
+        adminNotes={tenant.adminNotes}
+        planExpiresAt={tenant.planExpiresAt?.toISOString() ?? null}
+        hasOwner={tenant.users.some((user) => user.role === "OWNER")}
         isSelf={tenant.id === admin.tenantId}
       />
 
