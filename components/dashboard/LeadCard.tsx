@@ -44,7 +44,7 @@ export function LeadCard({ lead, now, tenantName, onOpen, onMove }: LeadCardProp
 
   return (
     <div
-      className={`overflow-hidden rounded-xl border bg-white shadow-xs transition-all hover:shadow-md dark:bg-[#131722] ${
+      className={`overflow-hidden rounded-xl border bg-white shadow-xs transition-all hover:shadow-md dark:bg-[#141416] ${
         overdue ? "border-red-500 ring-1 ring-red-500/20" : "border-slate-200 dark:border-white/15"
       }`}
     >
@@ -56,7 +56,7 @@ export function LeadCard({ lead, now, tenantName, onOpen, onMove }: LeadCardProp
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-lg bg-slate-100 p-1.5 dark:bg-[#1B2030]">
+        <div className="flex items-center gap-2.5 rounded-lg bg-slate-100 p-1.5 dark:bg-[#1E1E22]">
           {lead.vehicle?.thumbUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={lead.vehicle.thumbUrl} alt="" loading="lazy" className="h-9 w-12 shrink-0 rounded-md object-cover" />
@@ -69,7 +69,7 @@ export function LeadCard({ lead, now, tenantName, onOpen, onMove }: LeadCardProp
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-          <span className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-slate-700 dark:border-white/15 dark:bg-[#1B2030] dark:text-slate-200">
+          <span className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-slate-700 dark:border-white/15 dark:bg-[#1E1E22] dark:text-slate-200">
             {LEAD_SOURCE_LABELS[lead.source]}
           </span>
           {closed ? (
@@ -96,7 +96,7 @@ export function LeadCard({ lead, now, tenantName, onOpen, onMove }: LeadCardProp
         ) : null}
       </button>
 
-      <div className="space-y-1.5 border-t border-slate-200/80 bg-slate-50 p-2 dark:border-white/10 dark:bg-[#0E121B]">
+      <div className="space-y-1.5 border-t border-slate-200/80 bg-slate-50 p-2 dark:border-white/10 dark:bg-[#111113]">
         {whatsappUrl ? (
           <a
             href={whatsappUrl}

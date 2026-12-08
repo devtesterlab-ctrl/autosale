@@ -63,8 +63,8 @@ export default async function SiteLayout({ children, params }: { children: React
   const mapsQuery = [tenant.address, tenant.city].filter(Boolean).join(", ");
 
   return (
-    <div style={style} className="flex min-h-dvh flex-col bg-[#EEF2F6] text-slate-900 dark:bg-[#090B10] dark:text-slate-50">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-[#0D1017]/90">
+    <div style={style} className="flex min-h-dvh flex-col bg-[#F4F4F5] text-slate-900 dark:bg-[#0A0A0A] dark:text-slate-50">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-[#0F0F11]/90">
         <div className="h-1.5 w-full" style={{ backgroundColor: "var(--brand-primary)" }} />
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="group flex min-w-0 items-center gap-3">
@@ -113,7 +113,7 @@ export default async function SiteLayout({ children, params }: { children: React
 
       <div className="flex-1">{children}</div>
 
-      <footer className="mt-12 border-t border-slate-200 bg-white dark:border-white/15 dark:bg-[#0D1017]">
+      <footer className="mt-12 border-t border-slate-200 bg-white dark:border-white/15 dark:bg-[#0F0F11]">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="space-y-2.5">
             <p className="font-display text-base font-bold text-slate-900 dark:text-white">{tenant.name}</p>

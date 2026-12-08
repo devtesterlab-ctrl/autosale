@@ -10,7 +10,7 @@ export function VehicleCard({ vehicle, priority = false }: { vehicle: PublicVehi
     <li>
       <Link
         href={`/auto/${vehicle.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg active:scale-[0.99] dark:border-white/15 dark:bg-[#131722] dark:hover:border-white/25"
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg active:scale-[0.99] dark:border-white/15 dark:bg-[#141416] dark:hover:border-white/25"
       >
         {/* Imagen dominante 16:10 */}
         <div className="relative aspect-[16/10] overflow-hidden bg-slate-200 dark:bg-slate-800">

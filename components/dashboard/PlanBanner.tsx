@@ -22,7 +22,7 @@ export function PlanBanner({ usage, agencyName }: { usage: PlanUsage; agencyName
     ? "border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/60"
     : warning
       ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/50"
-      : "border-slate-200 bg-white dark:border-white/15 dark:bg-[#131722]";
+      : "border-slate-200 bg-white dark:border-white/15 dark:bg-[#141416]";
   const barColor = blocked
     ? "bg-red-600"
     : warning

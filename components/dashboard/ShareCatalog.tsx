@@ -16,7 +16,7 @@ type ToDataURL = (
 ) => Promise<string>;
 
 const BUTTON_CLASS =
-  "flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/20 dark:bg-[#1B2030] dark:text-slate-100 dark:hover:bg-white/10";
+  "flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/20 dark:bg-[#1E1E22] dark:text-slate-100 dark:hover:bg-white/10";
 
 export function ShareCatalog({ url, agencyName, configured }: ShareCatalogProps) {
   const [copied, setCopied] = useState(false);
@@ -69,7 +69,7 @@ export function ShareCatalog({ url, agencyName, configured }: ShareCatalogProps)
   return (
     <section
       aria-labelledby="share-title"
-      className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/15 dark:bg-[#131722]"
+      className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/15 dark:bg-[#141416]"
     >
       <div className="space-y-1">
         <h2 id="share-title" className="font-display text-xl font-bold text-slate-950 dark:text-white">
@@ -93,7 +93,7 @@ export function ShareCatalog({ url, agencyName, configured }: ShareCatalogProps)
           value={url}
           onFocus={(event) => event.currentTarget.select()}
           aria-label="Link de tu catálogo"
-          className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 text-sm font-medium text-slate-900 outline-none focus:border-slate-500 dark:border-white/20 dark:bg-[#1B2030] dark:text-slate-100"
+          className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 text-sm font-medium text-slate-900 outline-none focus:border-slate-500 dark:border-white/20 dark:bg-[#1E1E22] dark:text-slate-100"
         />
         <button
           type="button"
@@ -120,7 +120,7 @@ export function ShareCatalog({ url, agencyName, configured }: ShareCatalogProps)
       </div>
 
       {qr ? (
-        <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-white/15 dark:bg-[#1B2030]/60">
+        <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-white/15 dark:bg-[#1E1E22]/60">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qr} alt="Código QR de tu catálogo" className="h-28 w-28 shrink-0 rounded-lg bg-white" />
           <div className="space-y-2">

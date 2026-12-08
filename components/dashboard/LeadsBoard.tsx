@@ -219,7 +219,7 @@ export function LeadsBoard({ leads: initialLeads, vehicles, tenantName }: LeadsB
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Buscar por nombre, teléfono o vehículo..."
-          className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-500 focus:border-slate-500 focus:ring-4 focus:ring-slate-900/10 dark:border-white/20 dark:bg-[#131722] dark:text-white dark:placeholder:text-slate-400 dark:focus:border-white/40"
+          className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-500 focus:border-slate-500 focus:ring-4 focus:ring-slate-900/10 dark:border-white/20 dark:bg-[#141416] dark:text-white dark:placeholder:text-slate-400 dark:focus:border-white/40"
         />
       </label>
 
@@ -280,13 +280,13 @@ export function LeadsBoard({ leads: initialLeads, vehicles, tenantName }: LeadsB
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 {column.title}
               </h2>
-              <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-800 shadow-2xs tabular-nums dark:border-white/15 dark:bg-[#1B2030] dark:text-slate-100">
+              <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-800 shadow-2xs tabular-nums dark:border-white/15 dark:bg-[#1E1E22] dark:text-slate-100">
                 {items.length}
               </span>
             </header>
 
             {items.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 p-6 text-center text-xs font-semibold text-slate-600 dark:border-white/15 dark:bg-[#131722]/40 dark:text-slate-300">
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 p-6 text-center text-xs font-semibold text-slate-600 dark:border-white/15 dark:bg-[#141416]/40 dark:text-slate-300">
                 Sin leads en esta etapa
               </div>
             ) : (

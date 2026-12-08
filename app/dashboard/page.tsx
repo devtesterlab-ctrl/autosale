@@ -45,7 +45,7 @@ export default async function DashboardPage() {
           </h1>
         </div>
         <form action={logout}>
-          <button className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-white/20 dark:bg-[#131722] dark:text-slate-200 dark:hover:bg-white/10">
+          <button className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-white/20 dark:bg-[#141416] dark:text-slate-200 dark:hover:bg-white/10">
             <LogOut className="h-3.5 w-3.5" /> Cerrar sesión
           </button>
         </form>
@@ -60,13 +60,13 @@ export default async function DashboardPage() {
         </Link>
         <Link
           href="/dashboard/leads"
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 dark:border-white/20 dark:bg-[#131722] dark:text-slate-100 dark:hover:bg-white/10"
+          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 dark:border-white/20 dark:bg-[#141416] dark:text-slate-100 dark:hover:bg-white/10"
         >
           <Users className="h-4 w-4" /> Abrir tablero de leads
         </Link>
         <Link
           href="/dashboard/settings#integraciones"
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 dark:border-white/20 dark:bg-[#131722] dark:text-slate-100 dark:hover:bg-white/10"
+          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 dark:border-white/20 dark:bg-[#141416] dark:text-slate-100 dark:hover:bg-white/10"
         >
           <Instagram className="h-4 w-4" /> Instagram Business
         </Link>
@@ -75,7 +75,7 @@ export default async function DashboardPage() {
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Resumen">
         <Link
           href="/dashboard/vehicles"
-          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-md dark:border-white/15 dark:bg-[#131722] dark:hover:border-white/25"
+          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-md dark:border-white/15 dark:bg-[#141416] dark:hover:border-white/25"
         >
           <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
             <Car className="h-4 w-4" />
@@ -91,7 +91,7 @@ export default async function DashboardPage() {
 
         <Link
           href="/dashboard/leads"
-          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-md dark:border-white/15 dark:bg-[#131722] dark:hover:border-white/25"
+          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-md dark:border-white/15 dark:bg-[#141416] dark:hover:border-white/25"
         >
           <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
             <Users className="h-4 w-4" />
@@ -110,7 +110,7 @@ export default async function DashboardPage() {
           className={`group col-span-2 rounded-2xl border p-5 shadow-xs transition-all hover:shadow-md ${
             dueFollowUps > 0
               ? "border-amber-300 bg-amber-50 dark:border-amber-700/80 dark:bg-amber-950/40"
-              : "border-slate-200 bg-white dark:border-white/15 dark:bg-[#131722]"
+              : "border-slate-200 bg-white dark:border-white/15 dark:bg-[#141416]"
           }`}
         >
           <div className="flex items-center justify-between">

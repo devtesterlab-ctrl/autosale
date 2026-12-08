@@ -42,7 +42,7 @@ function compareByPrice(a: PublicVehicle, b: PublicVehicle): number {
 }
 
 const SELECT_CLASS =
-  "h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition-colors focus:border-slate-500 dark:border-white/20 dark:bg-[#1B2030] dark:text-slate-100 dark:focus:border-white/40";
+  "h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition-colors focus:border-slate-500 dark:border-white/20 dark:bg-[#1E1E22] dark:text-slate-100 dark:focus:border-white/40";
 
 function Chips<T extends string>(props: {
   label: string;
@@ -64,7 +64,7 @@ function Chips<T extends string>(props: {
               type="button"
               aria-pressed={selected}
               onClick={() => props.onChange(option.value)}
-              className="h-9 rounded-full border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 transition-all hover:border-slate-400 dark:border-white/20 dark:bg-[#1B2030] dark:text-slate-200"
+              className="h-9 rounded-full border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 transition-all hover:border-slate-400 dark:border-white/20 dark:bg-[#1E1E22] dark:text-slate-200"
               style={selected ? BRAND_BUTTON_STYLE : undefined}
             >
               {option.label}
@@ -167,7 +167,7 @@ export function CatalogBrowser({ vehicles }: { vehicles: PublicVehicle[] }) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Buscar marca, modelo o año..."
-              className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-500 focus:border-slate-500 focus:ring-4 focus:ring-slate-900/10 dark:border-white/20 dark:bg-[#131722] dark:text-white dark:placeholder:text-slate-400 dark:focus:border-white/40 dark:focus:ring-white/10"
+              className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-500 focus:border-slate-500 focus:ring-4 focus:ring-slate-900/10 dark:border-white/20 dark:bg-[#141416] dark:text-white dark:placeholder:text-slate-400 dark:focus:border-white/40 dark:focus:ring-white/10"
             />
           </label>
 
@@ -176,7 +176,7 @@ export function CatalogBrowser({ vehicles }: { vehicles: PublicVehicle[] }) {
               type="button"
               aria-expanded={showFilters}
               onClick={() => setShowFilters((value) => !value)}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-slate-400 dark:border-white/20 dark:bg-[#131722] dark:text-slate-100"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-slate-400 dark:border-white/20 dark:bg-[#141416] dark:text-slate-100"
               style={showFilters || activeFilters > 0 ? BRAND_BUTTON_STYLE : undefined}
             >
               <SlidersHorizontal className="h-4 w-4" />
@@ -194,7 +194,7 @@ export function CatalogBrowser({ vehicles }: { vehicles: PublicVehicle[] }) {
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as Sort)}
-                className="h-11 w-full appearance-none rounded-xl border border-slate-300 bg-white pl-9 pr-8 text-sm font-semibold text-slate-800 shadow-xs outline-none transition-colors focus:border-slate-500 dark:border-white/20 dark:bg-[#131722] dark:text-slate-100"
+                className="h-11 w-full appearance-none rounded-xl border border-slate-300 bg-white pl-9 pr-8 text-sm font-semibold text-slate-800 shadow-xs outline-none transition-colors focus:border-slate-500 dark:border-white/20 dark:bg-[#141416] dark:text-slate-100"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -216,7 +216,7 @@ export function CatalogBrowser({ vehicles }: { vehicles: PublicVehicle[] }) {
               className={`h-8 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition-all ${
                 brand === ""
                   ? "border-transparent shadow-xs"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 dark:border-white/15 dark:bg-[#131722] dark:text-slate-200"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 dark:border-white/15 dark:bg-[#141416] dark:text-slate-200"
               }`}
               style={brand === "" ? BRAND_BUTTON_STYLE : undefined}
             >
@@ -233,7 +233,7 @@ export function CatalogBrowser({ vehicles }: { vehicles: PublicVehicle[] }) {
                   className={`h-8 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition-all ${
                     selected
                       ? "border-transparent shadow-xs"
-                      : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 dark:border-white/15 dark:bg-[#131722] dark:text-slate-200"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 dark:border-white/15 dark:bg-[#141416] dark:text-slate-200"
                   }`}
                   style={selected ? BRAND_BUTTON_STYLE : undefined}
                 >
@@ -246,7 +246,7 @@ export function CatalogBrowser({ vehicles }: { vehicles: PublicVehicle[] }) {
 
         {/* Panel desplegable de filtros avanzados */}
         {showFilters ? (
-          <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/15 dark:bg-[#131722]">
+          <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/15 dark:bg-[#141416]">
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="block space-y-1.5">
                 <span className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
@@ -329,7 +329,7 @@ export function CatalogBrowser({ vehicles }: { vehicles: PublicVehicle[] }) {
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs dark:border-white/15 dark:bg-[#131722]">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs dark:border-white/15 dark:bg-[#141416]">
           <p className="font-display text-lg font-semibold text-slate-900 dark:text-white">
             {vehicles.length === 0 ? "Pronto vamos a cargar nuevas unidades." : "No encontramos autos con esos filtros."}
           </p>

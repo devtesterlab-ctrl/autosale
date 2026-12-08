@@ -7,16 +7,16 @@
 
 :root {
   color-scheme: light dark;
-  --canvas: #eef2f6;
+  --canvas: #F4F4F5;
   --surface: #ffffff;
   --surface-elevated: #f8fafc;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #090b10;
-    --surface: #131722;
-    --surface-elevated: #1b2030;
+    --canvas: #0A0A0A;
+    --surface: #141416;
+    --surface-elevated: #1E1E22;
   }
 }
 
